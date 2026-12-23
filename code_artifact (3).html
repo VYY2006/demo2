@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>科技達人救援隊：聊天室大挑戰｜來學華語第六冊第二課</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      background-color: #f3f1ea;
+    }
+    /* LINE 家庭群組柔和聊天底色 */
+    .chat-bg {
+      background-color: #dce9df;
+      background-image: radial-gradient(#c6dacb 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    /* 平滑進度條動畫 */
+    .bar-fill {
+      transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s ease;
+    }
+    /* 訊息氣泡淡入動畫 */
+    @keyframes msgIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-msg {
+      animation: msgIn 0.3s ease-out forwards;
+    }
+    /* 輸入中三個點跳動 */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot:nth-child(1) { animation: bounceDot 1.1s infinite 0s; }
+    .typing-dot:nth-child(2) { animation: bounceDot 1.1s infinite 0.15s; }
+    .typing-dot:nth-child(3) { animation: bounceDot 1.1s infinite 0.3s; }
+    /* 聊天氣泡尖角 */
+    .bubble-left {
+      border-radius: 4px 18px 18px 18px;
+    }
+    .bubble-right {
+      border-radius: 18px 4px 18px 18px;
+    }
+    /* 隱藏卷軸但保留滾動 */
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(15, 118, 110, 0.25);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex items-center justify-center p-0 sm:p-4">
+
+  <!-- 主容器：手機滿版、桌機/投影置中呈現精緻聊天視窗 -->
+  <div class="w-full max-w-3xl h-[100dvh] sm:h-[92vh] sm:max-h-[860px] bg-white sm:rounded-3xl sm:shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden relative">
+
+    <!-- ==================== 開始畫面 ==================== -->
+    <section id="screen-start" class="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 text-center bg-gradient-to-b from-[#fbfaf6] via-[#f0f7f2] to-[#e4f0e7]">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold mb-5 border border-emerald-200">
+        📘 來學華語 第六冊 第二課〈智慧新生活〉任務一
+      </div>
+
+      <div class="w-20 h-20 rounded-3xl bg-emerald-500 text-white flex items-center justify-center text-4xl shadow-lg shadow-emerald-500/25 mb-4">
+        💬
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight mb-2">
+        科技達人救援隊
+      </h1>
+      <p class="text-base sm:text-lg font-bold text-emerald-700 mb-4">
+        聊天室大挑戰
+      </p>
+
+      <p class="text-sm sm:text-base text-slate-600 max-w-md leading-relaxed mb-6">
+        歡迎加入家庭群組「<strong>科技達人救援隊 👨‍👩‍👧‍👦（4）</strong>」！<br />
+        長輩們在日常生活中遇到 5 個智慧科技難題，請運用<strong>溫柔安撫的語氣</strong>、<strong>清楚的步驟</strong>與本課句型，幫他們安心上手吧！
+      </p>
+
+      <!-- 核心指標說明 -->
+      <div class="grid grid-cols-2 gap-3 w-full max-w-md mb-6 text-left">
+        <div class="bg-white/90 rounded-2xl p-3.5 border border-emerald-100 shadow-sm">
+          <div class="text-lg mb-0.5">😊 長輩安心指數</div>
+          <p class="text-xs text-slate-500">初始 50%｜語氣溫柔、步驟清楚就會上升</p>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-100 shadow-sm">
+          <div class="text-lg mb-0.5">💛 溫馨耐心值</div>
+          <p class="text-xs text-slate-500">初始 50%｜善用「指的是／換句話說」加分</p>
+        </div>
+      </div>
+
+      <button onclick="startGame()" class="w-full max-w-xs py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-lg shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+        🚀 開始救援
+      </button>
+    </section>
+
+    <!-- ==================== 遊戲主畫面 ==================== -->
+    <div id="screen-game" class="hidden flex-1 flex flex-col min-h-0">
+
+      <!-- 頂部固定資訊欄（LINE 群組標題 + 三大動態指標） -->
+      <header class="shrink-0 bg-[#fbfaf6] border-b border-slate-200 px-4 py-3 z-20 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center text-base font-bold shrink-0">
+              達
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-bold text-slate-900 text-sm sm:text-base truncate">
+                科技達人救援隊 👨‍👩‍👧‍👦（4）
+              </h2>
+              <p class="text-[11px] text-emerald-700 font-medium">即時協助長輩解決科技難題</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="stage-badge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+              第 1 / 5 關
+            </span>
+            <button onclick="resetGame()" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer" title="重新開始">
+              重來
+            </button>
+          </div>
+        </div>
+
+        <!-- 指標進度條 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-xl px-3 py-1.5 border border-emerald-100">
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-900 mb-1">
+              <span>😊 長輩安心指數</span>
+              <span id="val-trust" class="tabular-nums text-emerald-700">50%</span>
+            </div>
+            <div class="w-full h-2 bg-emerald-100 rounded-full overflow-hidden">
+              <div id="bar-trust" class="bar-fill h-full bg-emerald-500 rounded-full" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl px-3 py-1.5 border border-amber-100">
+            <div class="flex items-center justify-between text-xs font-bold text-amber-900 mb-1">
+              <span>💛 溫馨耐心值</span>
+              <span id="val-patience" class="tabular-nums text-amber-700">50%</span>
+            </div>
+            <div class="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
+              <div id="bar-patience" class="bar-fill h-full bg-amber-500 rounded-full" style="width: 50%"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 中間聊天室訊息區 -->
+      <main id="chat-area" class="flex-1 min-h-0 overflow-y-auto chat-bg chat-scroll px-3 sm:px-5 py-4 space-y-4">
+        <!-- 由 JS 動態插入訊息氣泡與輸入中動畫 -->
+      </main>
+
+      <!-- 底部回覆選擇區 / 語用小卡區 -->
+      <footer id="action-panel" class="shrink-0 bg-[#fbfaf6] border-t border-slate-200 px-3 sm:px-5 py-3 sm:py-4 z-20 max-h-[50dvh] overflow-y-auto">
+        <div id="options-header" class="text-xs font-bold text-slate-500 mb-2 flex items-center justify-between">
+          <span>👇 請選擇你要傳送的回覆（注意語氣、步驟與句型）：</span>
+        </div>
+        <div id="options-container" class="space-y-2">
+          <!-- 由 JS 動態生成 3 個選項 -->
+        </div>
+
+        <!-- 語用與句型小卡（回覆後顯示） -->
+        <div id="tip-card" class="hidden animate-msg rounded-2xl border-2 border-emerald-200 bg-white p-3.5 sm:p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div id="tip-title" class="font-bold text-sm sm:text-base text-emerald-900">💡 語用與句型小卡</div>
+            <div id="tip-deltas" class="flex items-center gap-1.5 flex-wrap"></div>
+          </div>
+          <p id="tip-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3"></p>
+          <div class="flex justify-end">
+            <button id="next-btn" onclick="nextStage()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer">
+              下一關 →
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ==================== 結算畫面 ==================== -->
+    <section id="screen-end" class="hidden flex-1 overflow-y-auto p-6 sm:p-8 bg-gradient-to-b from-[#fbfaf6] to-[#e9f4ec]">
+      <div class="text-center mb-6 animate-msg">
+        <div id="end-emoji" class="text-5xl sm:text-6xl mb-2">🏆</div>
+        <div class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+          任務完成 · 最終結算
+        </div>
+        <h2 id="end-title" class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+          滿分暖心科技達人
+        </h2>
+        <p id="end-desc" class="text-sm sm:text-base text-slate-600 max-w-lg mx-auto leading-relaxed"></p>
+      </div>
+
+      <!-- 最終數值 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5 shadow-sm space-y-3">
+        <div>
+          <div class="flex justify-between text-sm font-bold text-emerald-900 mb-1">
+            <span>😊 長輩安心指數</span>
+            <span id="end-val-trust" class="tabular-nums">50%</span>
+          </div>
+          <div class="w-full h-3 bg-emerald-100 rounded-full overflow-hidden">
+            <div id="end-bar-trust" class="bar-fill h-full bg-emerald-500 rounded-full" style="width: 50%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-sm font-bold text-amber-900 mb-1">
+            <span>💛 溫馨耐心值</span>
+            <span id="end-val-patience" class="tabular-nums">50%</span>
+          </div>
+          <div class="w-full h-3 bg-amber-100 rounded-full overflow-hidden">
+            <div id="end-bar-patience" class="bar-fill h-full bg-amber-500 rounded-full" style="width: 50%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本課三大句型檢核 -->
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 sm:p-5 mb-4 shadow-sm">
+        <h3 class="font-bold text-emerald-900 text-sm sm:text-base mb-2.5">✅ 本課三大句型檢核</h3>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <li>• <strong>指的是</strong>：用於清楚解釋名詞或功能，例如「『遠距看診』<strong>指的是</strong>透過視訊和醫生談話看病」。</li>
+          <li>• <strong>換句話說</strong>：用於換個生活化的角度再說一次，讓長輩更容易理解。</li>
+          <li>• <strong>難以</strong>：表示不容易做到或適應，例如「對新的生活方式真的<strong>難以適應</strong>」。</li>
+        </ul>
+      </div>
+
+      <!-- 課堂延伸討論問題 -->
+      <div class="bg-amber-50/90 rounded-2xl border border-amber-200 p-4 sm:p-5 mb-6">
+        <h3 class="font-bold text-amber-900 text-sm sm:text-base mb-2">💬 課堂延伸討論（2 題）</h3>
+        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-amber-950/90 leading-relaxed">
+          <li>如果你家人遇到不會用的新科技，你覺得「直接幫他做」和「慢慢教他用」哪一個比較好？為什麼？</li>
+          <li>在今天的 5 個情境裡，哪一個你覺得最需要保留「真人服務」或「紙本選項」？</li>
+        </ol>
+      </div>
+
+      <div class="text-center">
+        <button onclick="resetGame()" class="w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base sm:text-lg shadow-lg shadow-emerald-600/20 transition cursor-pointer">
+          🔄 重新挑戰
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // 遊戲狀態
+    let trust = 50;
+    let patience = 50;
+    let currentStage = 0;
+    let isBusy = false;
+
+    // 5 個關卡完整劇本（緊扣課文與三大句型）
+    const STAGES = [
+      {
+        title: "第 1 關｜餐廳掃碼點餐",
+        context: "媽媽與爸爸去餐廳吃飯",
+        senderName: "媽媽",
+        senderAvatar: "👩🏻‍🦳",
+        time: "12:08",
+        elderMsg: "唉，這家餐廳沒有紙本菜單，一定要用手機掃描 QR Code 點餐，我覺得非常麻煩，對新的生活方式真的難以適應！",
+        options: [
+          {
+            label: "A",
+            tag: "安撫＋比喻＋步驟",
+            text: "媽，別急喔！掃描 QR Code 換句話說，就是把手機相機當成眼睛，對準桌上的方塊圖案按一下連結就能看菜單了。我現在傳步驟給您，點不開隨時跟我說！",
+            trustDelta: 20,
+            patienceDelta: 15,
+            reply: "喔～原來像拍照一樣就好！你這樣說我就懂多了，謝謝寶貝，我來試試看！😊",
+            tip: "太棒了！先安撫情緒，再運用「<strong>換句話說</strong>」搭配生活化比喻與下一步承諾，讓長輩完全沒有壓力。"
+          },
+          {
+            label: "B",
+            tag: "偏生硬說明",
+            text: "現在大家都在數位化了，妳就打開鏡頭掃那個二維條碼，跳出網頁就能送單，很簡單的。",
+            trustDelta: 0,
+            patienceDelta: -5,
+            reply: "好吧…我再研究看看，可是這裡字真的好小喔。😔",
+            tip: "語氣雖然沒有兇，但「數位化、二維條碼、很簡單的」對長輩來說太抽象，也容易讓長輩產生挫折感。"
+          },
+          {
+            label: "C",
+            tag: "不耐煩回應",
+            text: "怎麼連這個也不會，妳先叫服務生幫妳點啦，我現在在忙。",
+            trustDelta: -20,
+            patienceDelta: -15,
+            reply: "好啦…以後我都不吵你了。😢",
+            tip: "「怎麼連這個也不會」會大幅降低長輩的安心感與自信，在協助長輩時應避免責備語氣。"
+          }
+        ]
+      },
+      {
+        title: "第 2 關｜公車即時資訊",
+        context: "阿公在站牌等車",
+        senderName: "阿公",
+        senderAvatar: "👴🏻",
+        time: "14:15",
+        elderMsg: "太陽好大，我已經在站牌前等待二十分鐘了，不知道下一班公車什麼時候到，好困擾啊。",
+        options: [
+          {
+            label: "A",
+            tag: "同理＋定義＋教學",
+            text: "阿公辛苦了！您可以用手機看『公車即時資訊』，指的是能馬上知道車子還有幾分鐘進站的功能。我教您點開藍色圖示，以後就不用一直曬太陽等車囉！",
+            trustDelta: 20,
+            patienceDelta: 15,
+            reply: "哎呀，這麼厲害喔！知道還有幾分鐘就不怕一直曬太陽了，乖孫謝謝你！😄",
+            tip: "做得很好！先表達「阿公辛苦了」，再正確使用「<strong>指的是</strong>」清楚解釋功能，並指出圖示顏色方便操作。"
+          },
+          {
+            label: "B",
+            tag: "資訊略嫌簡略",
+            text: "妳去下載公車 App，裡面有動態顯示系統，看一下就知道有沒有塞車。",
+            trustDelta: 5,
+            patienceDelta: 0,
+            reply: "下載是什麼意思？我要點哪一個啊…我還是慢慢等好了。😅",
+            tip: "「動態顯示系統」偏書面詞彙，若沒有告訴長輩點哪個圖示，長輩可能還是不知道怎麼開始。"
+          },
+          {
+            label: "C",
+            tag: "敷衍打發",
+            text: "那你搭計程車回家就好，不用在站牌等。",
+            trustDelta: -15,
+            patienceDelta: -10,
+            reply: "搭計程車很貴耶…算了我自己再等等吧。😞",
+            tip: "這個回覆沒有解決長輩眼前的困擾，也沒有教導智慧工具的使用方式。"
+          }
+        ]
+      },
+      {
+        title: "第 3 關｜確認電器是否關閉",
+        context: "爸爸出門買菜中",
+        senderName: "爸爸",
+        senderAvatar: "👨🏻",
+        time: "16:30",
+        elderMsg: "我剛出門去買菜，突然想到忘記確認家裡的冷氣和電器是否已經關好了！怎麼辦？",
+        options: [
+          {
+            label: "A",
+            tag: "安撫＋換句話說＋支援",
+            text: "爸，您先放心去買菜！我們家裝了智慧系統，換句話說，只要在手機 App 按一下，就能確認所有電器是否關好了。我馬上幫您遠端檢查，順便傳截圖讓您安心。",
+            trustDelta: 20,
+            patienceDelta: 15,
+            reply: "有這截圖我就完全放心了！智慧家電真的好方便，謝謝你呀！👍",
+            tip: "滿分示範！運用「<strong>換句話說</strong>」把抽象的智慧系統講得簡單易懂，主動傳截圖更大幅提升安心感。"
+          },
+          {
+            label: "B",
+            tag: "術語較多",
+            text: "那是物聯網功能，你自己點進去開關頁面把冷氣按成 Off 就可以了。",
+            trustDelta: 5,
+            patienceDelta: 0,
+            reply: "Off 是關的意思嗎？我停在路邊找找看好了…",
+            tip: "使用「物聯網、Off」等詞會讓長輩覺得距離遙遠，如果能多加一句安撫和中文說明會更貼心。"
+          },
+          {
+            label: "C",
+            tag: "冷漠無視",
+            text: "應該有關吧，沒關就吹一天囉，晚上再說。",
+            trustDelta: -15,
+            patienceDelta: -15,
+            reply: "唉，電費很貴耶，你怎麼這麼不關心。😠",
+            tip: "忽略長輩的擔心會直接破壞信任感，而且沒有發揮科技帶來的便利。"
+          }
+        ]
+      },
+      {
+        title: "第 4 關｜遠距看診",
+        context: "阿嬤行動不便無法出門",
+        senderName: "阿嬤",
+        senderAvatar: "👵🏻",
+        time: "18:05",
+        elderMsg: "我今天腳不太舒服不能出門，聽說現在可以『遠距看診』，那是什麼意思？我怕自己難以操作…",
+        options: [
+          {
+            label: "A",
+            tag: "溫柔＋指的是＋陪伴",
+            text: "阿嬤別擔心！『遠距看診』指的是不用親自去醫院，透過手機視訊就能和醫生談話看病。等一下時間到了，我先跟您視訊測試一次，陪您一起進去！",
+            trustDelta: 20,
+            patienceDelta: 15,
+            reply: "有你先陪我練習一次，我就不會緊張了，腳也不用忍痛出門，太好了！💖",
+            tip: "超暖心！除了正確使用「<strong>指的是</strong>」定義遠距看診，還提出「先測試一次」的具體陪伴行動。"
+          },
+          {
+            label: "B",
+            tag: "缺乏步驟陪伴",
+            text: "就是用視訊軟體跟醫生連線啦，你照簡訊連結點進去就好。",
+            trustDelta: 5,
+            patienceDelta: 0,
+            reply: "連結在哪裡呀？我好怕按錯，到時候看不到醫生…",
+            tip: "阿嬤已經表達「難以操作」的焦慮，只說「照連結點進去就好」還不夠讓人安心。"
+          },
+          {
+            label: "C",
+            tag: "消極放棄",
+            text: "既然覺得難以操作，那還是忍一下，明天再叫人推你去醫院。",
+            trustDelta: -15,
+            patienceDelta: -15,
+            reply: "唉，可是我腳真的不太舒服啊…😔",
+            tip: "不應該因為覺得教學麻煩，就讓身體不舒服的長輩錯過便利的智慧醫療服務。"
+          }
+        ]
+      },
+      {
+        title: "第 5 關｜個人資料保護",
+        context: "媽媽收到奇怪簡訊",
+        senderName: "媽媽",
+        senderAvatar: "👩🏻‍🦳",
+        time: "20:10",
+        elderMsg: "剛剛手機跳出一個簡訊，說點進去填身分證字號就能領折扣，我應該要按嗎？",
+        options: [
+          {
+            label: "A",
+            tag: "明確提醒＋比喻＋保護",
+            text: "媽，千萬不要按！如果沒有好好保護，可能會造成個人資料外洩。換句話說，陌生連結就像不認識的人敲門，我們不要開門也不要給資料。我幫您把那個號碼封鎖！",
+            trustDelta: 20,
+            patienceDelta: 15,
+            reply: "嚇死我了，還好有先問你！以後不認識的簡訊我都先不按，謝謝你幫我封鎖！🙏",
+            tip: "完美結局！第一時間明確制止，並用「<strong>換句話說</strong>」把資安風險比喻成「陌生人敲門」，讓長輩立刻記住。"
+          },
+          {
+            label: "B",
+            tag: "簡短警告",
+            text: "那是詐騙，會有資安風險，不要填個資。",
+            trustDelta: 5,
+            patienceDelta: 0,
+            reply: "喔喔好，我沒按…但還是覺得手機好危險喔。😟",
+            tip: "雖然阻止了詐騙，但語氣較簡短，如果能多解釋原因並幫忙封鎖號碼，長輩會更安心。"
+          },
+          {
+            label: "C",
+            tag: "責備語氣",
+            text: "妳怎麼那麼容易相信網路訊息，隨便按會被騙啦！",
+            trustDelta: -15,
+            patienceDelta: -15,
+            reply: "我就是不知道才先問你嘛，下次不問你了。😢",
+            tip: "長輩願意先問你已經是很棒的習慣！用責備語氣只會讓長輩下次不敢再求助。"
+          }
+        ]
+      }
+    ];
+
+    const chatArea = document.getElementById("chat-area");
+    const optionsContainer = document.getElementById("options-container");
+    const optionsHeader = document.getElementById("options-header");
+    const tipCard = document.getElementById("tip-card");
+
+    function clamp(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function scrollChatBottom() {
+      chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: "smooth" });
+    }
+
+    function updateHUD() {
+      document.getElementById("val-trust").textContent = `${trust}%`;
+      document.getElementById("val-patience").textContent = `${patience}%`;
+      document.getElementById("bar-trust").style.width = `${trust}%`;
+      document.getElementById("bar-patience").style.width = `${patience}%`;
+      document.getElementById("stage-badge").textContent = `第 ${currentStage + 1} / ${STAGES.length} 關`;
+
+      // 低數值提示色
+      document.getElementById("bar-trust").classList.toggle("bg-rose-500", trust <= 25);
+      document.getElementById("bar-patience").classList.toggle("bg-rose-500", patience <= 25);
+    }
+
+    function appendSystemBadge(text) {
+      const div = document.createElement("div");
+      div.className = "flex justify-center my-2 animate-msg";
+      div.innerHTML = `<span class="text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full bg-slate-800/15 text-slate-700 backdrop-blur-sm">${text}</span>`;
+      chatArea.appendChild(div);
+      scrollChatBottom();
+    }
+
+    function appendElderMsg(avatar, name, text, time) {
+      const row = document.createElement("div");
+      row.className = "flex items-start gap-2.5 animate-msg";
+      row.innerHTML = `
+        <div class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xl shrink-0 shadow-sm">${avatar}</div>
+        <div class="max-w-[82%]">
+          <div class="text-[11px] font-bold text-slate-600 mb-1 ml-1">${name}</div>
+          <div class="flex items-end gap-1.5">
+            <div class="bubble-left bg-white text-slate-800 px-3.5 py-2.5 text-sm sm:text-base leading-relaxed shadow-sm border border-slate-100">
+              ${text}
+            </div>
+            <span class="text-[10px] text-slate-500 shrink-0">${time}</span>
+          </div>
+        </div>
+      `;
+      chatArea.appendChild(row);
+      scrollChatBottom();
+    }
+
+    function appendPlayerMsg(text, time) {
+      const row = document.createElement("div");
+      row.className = "flex items-end justify-end gap-1.5 animate-msg";
+      row.innerHTML = `
+        <span class="text-[10px] text-slate-500 shrink-0">${time}</span>
+        <div class="bubble-right bg-[#8ee88a] text-slate-900 px-3.5 py-2.5 text-sm sm:text-base leading-relaxed shadow-sm max-w-[82%] border border-emerald-400/30">
+          ${text}
+        </div>
+        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">🧑‍💻</div>
+      `;
+      chatArea.appendChild(row);
+      scrollChatBottom();
+    }
+
+    function showTyping(name) {
+      const el = document.createElement("div");
+      el.id = "typing-indicator";
+      el.className = "flex items-center gap-2 text-xs text-slate-600 animate-msg pl-1";
+      el.innerHTML = `
+        <div class="bg-white/90 border border-slate-200 px-3 py-2 rounded-full shadow-sm flex items-center gap-1.5">
+          <span>${name} 正在輸入中</span>
+          <span class="inline-flex gap-0.5 ml-0.5">
+            <span class="typing-dot w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+            <span class="typing-dot w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+            <span class="typing-dot w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+          </span>
+        </div>
+      `;
+      chatArea.appendChild(el);
+      scrollChatBottom();
+    }
+
+    function removeTyping() {
+      const el = document.getElementById("typing-indicator");
+      if (el) el.remove();
+    }
+
+    function startGame() {
+      trust = 50;
+      patience = 50;
+      currentStage = 0;
+      isBusy = false;
+      chatArea.innerHTML = "";
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-end").classList.add("hidden");
+      document.getElementById("screen-game").classList.remove("hidden");
+      updateHUD();
+      loadStage();
+    }
+
+    function resetGame() {
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-end").classList.add("hidden");
+      document.getElementById("screen-start").classList.remove("hidden");
+    }
+
+    function loadStage() {
+      const stage = STAGES[currentStage];
+      isBusy = false;
+      tipCard.classList.add("hidden");
+      optionsHeader.classList.remove("hidden");
+      optionsContainer.classList.remove("hidden");
+      optionsContainer.innerHTML = "";
+
+      appendSystemBadge(`${stage.title} · ${stage.context}`);
+      showTyping(stage.senderName);
+
+      setTimeout(() => {
+        removeTyping();
+        appendElderMsg(stage.senderAvatar, stage.senderName, stage.elderMsg, stage.time);
+        renderOptions(stage);
+      }, 650);
+    }
+
+    function renderOptions(stage) {
+      optionsContainer.innerHTML = "";
+      stage.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left bg-white hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-400 rounded-2xl p-3 sm:p-3.5 transition shadow-sm cursor-pointer flex items-start gap-2.5";
+        btn.onclick = () => chooseOption(idx);
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center mt-0.5">${opt.label}</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">${opt.text}</div>
+          </div>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function chooseOption(idx) {
+      if (isBusy) return;
+      isBusy = true;
+
+      const stage = STAGES[currentStage];
+      const opt = stage.options[idx];
+
+      // 隱藏選項區
+      optionsHeader.classList.add("hidden");
+      optionsContainer.classList.add("hidden");
+
+      // 顯示玩家訊息
+      appendPlayerMsg(opt.text, stage.time);
+
+      // 更新數值
+      trust = clamp(trust + opt.trustDelta);
+      patience = clamp(patience + opt.patienceDelta);
+      updateHUD();
+
+      // 模擬長輩正在輸入中並回覆
+      showTyping(stage.senderName);
+      setTimeout(() => {
+        removeTyping();
+        appendElderMsg(stage.senderAvatar, stage.senderName, opt.reply, stage.time);
+
+        // 顯示語用與句型小卡
+        const tBadge = opt.trustDelta > 0
+          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">安心 +${opt.trustDelta}</span>`
+          : opt.trustDelta < 0
+          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">安心 ${opt.trustDelta}</span>`
+          : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">安心 +0</span>`;
+
+        const pBadge = opt.patienceDelta > 0
+          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">耐心 +${opt.patienceDelta}</span>`
+          : opt.patienceDelta < 0
+          ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">耐心 ${opt.patienceDelta}</span>`
+          : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">耐心 +0</span>`;
+
+        document.getElementById("tip-deltas").innerHTML = tBadge + pBadge;
+        document.getElementById("tip-text").innerHTML = opt.tip;
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.textContent = currentStage === STAGES.length - 1 ? "查看結算成績 →" : "下一關 →";
+
+        tipCard.classList.remove("hidden");
+        scrollChatBottom();
+      }, 850);
+    }
+
+    function nextStage() {
+      if (currentStage >= STAGES.length - 1) {
+        showEnding();
+      } else {
+        currentStage++;
+        updateHUD();
+        loadStage();
+      }
+    }
+
+    function showEnding() {
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-end").classList.remove("hidden");
+
+      const avg = (trust + patience) / 2;
+      let emoji = "🏆";
+      let title = "滿分暖心科技達人";
+      let desc = "太厲害了！你不只懂智慧科技，更懂得用溫柔的語氣、清楚的步驟和本課句型陪伴長輩，真正做到「科技與人文結合」！";
+
+      if (avg < 55) {
+        emoji = "🌱";
+        title = "還需多點耐心喔";
+        desc = "長輩在面對新科技時很容易緊張，試著少用生硬術語與責備語氣，多用「換句話說」與「指的是」慢慢引導，再挑戰一次吧！";
+      } else if (avg < 85) {
+        emoji = "🤝";
+        title = "合格數位小幫手";
+        desc = "你已經能順利協助長輩解決大部分的問題囉！如果再多給一點具體的步驟與陪伴承諾，就會成為滿分的暖心科技達人！";
+      }
+
+      document.getElementById("end-emoji").textContent = emoji;
+      document.getElementById("end-title").textContent = title;
+      document.getElementById("end-desc").textContent = desc;
+
+      document.getElementById("end-val-trust").textContent = `${trust}%`;
+      document.getElementById("end-val-patience").textContent = `${patience}%`;
+      document.getElementById("end-bar-trust").style.width = `${trust}%`;
+      document.getElementById("end-bar-patience").style.width = `${patience}%`;
+    }
+  </script>
+</body>
+</html>
